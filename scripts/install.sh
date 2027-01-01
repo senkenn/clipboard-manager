@@ -7,5 +7,6 @@ while [ -n "$(lsappinfo find bundleid=dev.senkenn.clipboard-manager)" ]; do slee
 mkdir -p "$HOME/Applications"
 rm -rf "$DEST"
 ditto build/ClipboardManager.app "$DEST"
+"$DEST/Contents/MacOS/ClipboardManager" --register-login-item
 open "$DEST"
 echo "installed $DEST"

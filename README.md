@@ -13,8 +13,8 @@ Command Line Tools だけでビルドできる。
 |---|---|
 | `make test` | 自動テスト |
 | `make app` | `build/ClipboardManager.app` を作って署名する |
-| `make install` | `~/Applications` に入れて起動する |
-| `make uninstall` | アプリと、下の「インストール」で与えた許可を消す |
+| `make install` | `~/Applications` に入れて起動し、ログイン時に自動で起動するよう登録する |
+| `make uninstall` | アプリ、ログイン時の自動起動の登録、下の「インストール」で与えた許可を消す |
 
 署名には、初回の `make app` で作る自己署名証明書を使う。証明書は `~/.local/share/clipboard-manager-signing/` の専用キーチェーンにあり、再ビルドしてもこの許可が残る。このフォルダを消すと証明書が変わり、許可をやり直すことになる。
 

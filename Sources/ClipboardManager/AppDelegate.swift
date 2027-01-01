@@ -7,7 +7,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     private var hotKey: HotKey?
     private var timer: Timer?
     private var statusItem: NSStatusItem?
-    private let permissionItem = NSMenuItem(title: "アクセシビリティを許可…", action: #selector(requestPermission), keyEquivalent: "")
+    private let permissionItem = NSMenuItem(title: "Mac の制御を許可…", action: #selector(requestPermission), keyEquivalent: "")
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         let support = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
@@ -59,10 +59,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         self.statusItem = statusItem
     }
 
-    func menuNeedsUpdate(_ menu: NSMenu) { permissionItem.isHidden = AXIsProcessTrusted() }
+    func menuNeedsUpdate(_ menu: NSMenu) { permissionItem.isHidden = AccessibilityPermission.isGranted }
 
     @objc private func requestPermission() {
-        _ = AXIsProcessTrustedWithOptions([kAXTrustedCheckOptionPrompt.takeUnretainedValue(): true] as CFDictionary)
+        AccessibilityPermission.request()
     }
 
     private func quit(_ message: String, _ detail: String) {

@@ -2,7 +2,7 @@
 
 macOS 専用のクリップボード履歴アプリ。メニューバーに常駐し、Option+V でキャレットの近くに履歴を開く。
 
-- 対象: macOS 27 / Apple Silicon
+- 対象: macOS 27.3 以降 / Apple Silicon
 - 履歴はこの Mac の中だけに保存する。ネットワーク通信はしない。
 
 ## ビルド
@@ -14,16 +14,16 @@ Command Line Tools だけでビルドできる。
 | `make test` | 自動テスト |
 | `make app` | `build/ClipboardManager.app` を作って署名する |
 | `make install` | `~/Applications` に入れて起動する |
-| `make uninstall` | アプリとアクセシビリティの許可を消す |
+| `make uninstall` | アプリと、下の「インストール」で与えた許可を消す |
 
-署名には、初回の `make app` で作る自己署名証明書を使う。証明書は `~/.local/share/clipboard-manager-signing/` の専用キーチェーンにあり、再ビルドしてもアクセシビリティの許可が残る。このフォルダを消すと証明書が変わり、許可をやり直すことになる。
+署名には、初回の `make app` で作る自己署名証明書を使う。証明書は `~/.local/share/clipboard-manager-signing/` の専用キーチェーンにあり、再ビルドしてもこの許可が残る。このフォルダを消すと証明書が変わり、許可をやり直すことになる。
 
 ## インストール
 
 1. `make install`
-2. システム設定 → プライバシーとセキュリティ → アクセシビリティで「Clipboard Manager」をオンにする
+2. システム設定 → プライバシーとセキュリティ → 「システムとアプリの保護の上書き」（英語表示では System & App Protection Override）で、Clipboard Manager にこの Mac 全体の制御を許可する。一覧に無いときは「+」で `~/Applications/ClipboardManager.app` を追加する
 
-アクセシビリティの許可は、キャレットの位置の取得と、元のアプリへの貼り付けに使う。
+この許可は、キャレットの位置の取得と、元のアプリへの貼り付けに使う。
 
 Option+V を使う別のアプリ（例: Clipy）が動いていると、後から起動したほうだけが反応する。別のアプリのショートカットを変えるか、終了する。
 

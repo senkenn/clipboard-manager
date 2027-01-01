@@ -66,8 +66,8 @@ Option+V を使う別のアプリ（例: Clipy）が動いていると、後か�
 
 入力カーソルに重ならない位置に開く。位置は次の順に調べ、最初に取れたものを使う。
 
-1. [SenkennIME](https://github.com/senkenn/senkenn-ime) に聞く。ターミナル・Chrome・Slack・Notion・VS Code でも取れる。
-2. アクセシビリティ API で聞く。ABC など、ほかの入力ソースを使っているときはここから始まる。Ghostty・Chrome・Notion では取れない。
+1. 自作の日本語入力 SenkennIME（非公開）に聞く。ターミナル・Chrome・Slack・Notion・VS Code でも取れる。
+2. アクセシビリティ API で聞く。SenkennIME が無いときや、ABC など、ほかの入力ソースを使っているときはここから始まる。Ghostty・Chrome・Notion では取れない。
 3. マウスポインタの位置を使う。
 
 SenkennIME を入れ直した直後は、アプリを切り替えるか文字を打つまで 1 を使えないことがある。
@@ -87,3 +87,7 @@ SenkennIME を入れ直した直後は、アプリを切り替えるか文字を
 1. `make uninstall`
 2. 履歴も消すとき: `rm -r ~/Library/Application\ Support/dev.senkenn.clipboard-manager`
 3. 署名用の証明書も消すとき: `rm -r ~/.local/share/clipboard-manager-signing`
+
+## ライセンス
+
+[MIT](LICENSE)

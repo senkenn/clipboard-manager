@@ -4,10 +4,20 @@ import ApplicationServices
 enum CaretLocator {
     /// The caret of the frontmost app, or the mouse pointer when the app does not report one.
     static func anchor() -> CGRect {
-        caret() ?? pointer()
+        fromInputMethod() ?? fromAccessibility() ?? pointer()
     }
 
-    static func caret() -> CGRect? {
+    private static func fromInputMethod() -> CGRect? {
+        guard let port = CFMessagePortCreateRemote(nil, "io.github.senkenn.inputmethod.SenkennIME.caret" as CFString)
+        else { return nil }
+        var reply: Unmanaged<CFData>?
+        guard CFMessagePortSendRequest(port, 0, nil, 0.3, 0.3, CFRunLoopMode.defaultMode.rawValue, &reply) == kCFMessagePortSuccess,
+              let data = reply?.takeRetainedValue() as Data? else { return nil }
+        let rect = NSRectFromString(String(decoding: data, as: UTF8.self))
+        return isPlausible(rect) ? rect : nil
+    }
+
+    private static func fromAccessibility() -> CGRect? {
         guard let app = NSWorkspace.shared.frontmostApplication else { return nil }
         let element = AXUIElementCreateApplication(app.processIdentifier)
         AXUIElementSetMessagingTimeout(element, 0.3)
@@ -15,7 +25,7 @@ enum CaretLocator {
         AXUIElementSetMessagingTimeout(focused, 0.3)
         return [boundsForSelectedRange(focused), boundsForSelectedMarkers(focused)]
             .compactMap { $0 }
-            .map(fromAccessibility)
+            .map(flipped)
             .first(where: isPlausible)
     }
 
@@ -59,7 +69,7 @@ enum CaretLocator {
         return AXUIElementCopyAttributeValue(element, attribute as CFString, &value) == .success ? value : nil
     }
 
-    private static func fromAccessibility(_ rect: CGRect) -> CGRect {
+    private static func flipped(_ rect: CGRect) -> CGRect {
         let primaryHeight = NSScreen.screens.first?.frame.maxY ?? 0
         return CGRect(x: rect.minX, y: primaryHeight - rect.maxY, width: rect.width, height: rect.height)
     }

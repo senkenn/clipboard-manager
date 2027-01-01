@@ -10,8 +10,12 @@ struct PanelPlacementTests {
     static let screens = [main, right, leftSmall, above]
     static let sizes = [CGSize(width: 760, height: 440), CGSize(width: 1100, height: 760)]
 
+    static func displays(_ visible: [CGRect]) -> [PanelPlacement.Screen] {
+        visible.map { PanelPlacement.Screen(frame: $0, visible: $0) }
+    }
+
     private func check(_ anchor: CGRect, on screen: CGRect, _ screens: [CGRect], _ size: CGSize) {
-        let frame = PanelPlacement.frame(anchor: anchor, desired: size, visibleFrames: screens)
+        let frame = PanelPlacement.frame(anchor: anchor, desired: size, screens: Self.displays(screens))
         #expect(screen.contains(frame), "\(frame) leaves \(screen) for \(anchor)")
         #expect(!frame.intersects(anchor), "\(frame) covers \(anchor)")
         #expect(frame.width >= 300 && frame.height >= 300, "\(frame) is too small for \(anchor)")
@@ -37,19 +41,39 @@ struct PanelPlacementTests {
 
     @Test func opensJustBelowTheCaretWhenThereIsRoom() {
         let frame = PanelPlacement.frame(anchor: CGRect(x: 300, y: 900, width: 2, height: 20),
-                                         desired: Self.sizes[0], visibleFrames: Self.screens)
+                                         desired: Self.sizes[0], screens: Self.displays(Self.screens))
         #expect(frame == CGRect(x: 300, y: 900 - 6 - 440, width: 760, height: 440))
     }
 
     @Test func opensAboveTheCaretNearTheBottom() {
         let frame = PanelPlacement.frame(anchor: CGRect(x: 300, y: 50, width: 2, height: 20),
-                                         desired: Self.sizes[0], visibleFrames: Self.screens)
+                                         desired: Self.sizes[0], screens: Self.displays(Self.screens))
         #expect(frame.minY == 76)
     }
 
     @Test func anchorUnderTheMenuBarUsesTheVisibleArea() {
         let anchor = CGRect(x: 900, y: 1140, width: 12, height: 18)
-        let frame = PanelPlacement.frame(anchor: anchor, desired: Self.sizes[0], visibleFrames: [Self.main])
+        let frame = PanelPlacement.frame(anchor: anchor, desired: Self.sizes[0], screens: Self.displays([Self.main]))
         #expect(Self.main.contains(frame) && !frame.intersects(anchor))
+    }
+
+    @Test func pointerNearAnEdgeStaysOnItsOwnDisplay() {
+        let main = PanelPlacement.Screen(frame: CGRect(x: 0, y: 0, width: 1512, height: 982),
+                                         visible: CGRect(x: 0, y: 0, width: 1512, height: 949))
+        let left = PanelPlacement.Screen(frame: CGRect(x: -1280, y: 262, width: 1280, height: 720),
+                                         visible: CGRect(x: -1280, y: 262, width: 1280, height: 720))
+        let above = PanelPlacement.Screen(frame: CGRect(x: 0, y: 982, width: 1512, height: 900),
+                                          visible: CGRect(x: 0, y: 982, width: 1512, height: 867))
+        for screen in [main, left, above] {
+            for x in [screen.frame.minX, screen.frame.minX + 4, screen.frame.maxX - 4, screen.frame.maxX - 1] {
+                for y in [screen.frame.minY + 1, screen.frame.minY + 4, screen.frame.maxY - 4, screen.frame.maxY] {
+                    let pointer = CGRect(x: x, y: y - 18, width: 12, height: 18)
+                    let frame = PanelPlacement.frame(anchor: pointer, desired: Self.sizes[0],
+                                                     screens: [main, left, above])
+                    #expect(screen.visible.contains(frame), "\(frame) leaves \(screen.visible) for \(pointer)")
+                    #expect(!frame.intersects(pointer.intersection(screen.frame)), "\(frame) covers \(pointer)")
+                }
+            }
+        }
     }
 }

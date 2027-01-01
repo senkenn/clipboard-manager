@@ -87,7 +87,7 @@ final class PanelController {
 
     private func place(_ size: CGSize) {
         let frame = PanelPlacement.frame(anchor: anchor, desired: size,
-                                         visibleFrames: NSScreen.screens.map(\.visibleFrame))
+                                         screens: NSScreen.screens.map { .init(frame: $0.frame, visible: $0.visibleFrame) })
         panel.setFrame(frame, display: true)
     }
 

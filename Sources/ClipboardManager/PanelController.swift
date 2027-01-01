@@ -73,11 +73,14 @@ final class PanelController {
         anchor = CaretLocator.anchor()
         model.reset()
         place(Self.listSize)
+        panel.makeFirstResponder(panel.initialFirstResponder)
         panel.makeKeyAndOrderFront(nil)
     }
 
     private func close() {
         guard panel.isVisible else { return }
+        (panel.firstResponder as? NSTextView)?.inputContext?.discardMarkedText()
+        panel.makeFirstResponder(nil)
         panel.orderOut(nil)
         model.clearPreview()
     }

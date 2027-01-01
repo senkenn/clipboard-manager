@@ -56,6 +56,16 @@ struct PasteboardTests {
         #expect(recorded == [text("three")])
     }
 
+    @Test func copiesFromThe1PasswordExtensionAreIgnored() {
+        copy("secret")
+        board.pasteboard.setString("chrome-extension://aeblfdkhhhdcdjpifhhbdiojplfjncoa/popup/index.html",
+                                   forType: .chromiumSourceURL)
+        #expect(PasteboardAccess.read(board.pasteboard) == nil)
+        copy("page")
+        board.pasteboard.setString("https://example.com/", forType: .chromiumSourceURL)
+        #expect(PasteboardAccess.read(board.pasteboard) == text("page"))
+    }
+
     @Test func textAndImagesRoundTrip() {
         let png = ImageCoding.png(noiseImage(width: 12, height: 8))!
         for content in [ClipContent.text("値", rtf: Data("r".utf8), html: Data("h".utf8)), .image(png: png)] {

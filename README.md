@@ -27,6 +27,10 @@ Command Line Tools だけでビルドできる。
 
 Option+V を使う別のアプリ（例: Clipy）が動いていると、後から起動したほうだけが反応する。別のアプリのショートカットを変えるか、終了する。
 
+### Nix で入れる
+
+`package.nix` が署名なしのアプリと `libexec/clipboard-manager/install-from-nix.sh` を作る。このスクリプトをログイン中のユーザーで実行すると、上と同じ証明書で署名してから `~/Applications` に入れる。同じビルドが入っていれば何もしない。
+
 ## キー操作
 
 ### 一覧

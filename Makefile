@@ -16,7 +16,7 @@ app:             ## build/ClipboardManager.app を作って署名する
 	sh scripts/build-app.sh
 
 install: app     ## ~/Applications に入れて起動する
-	sh scripts/install.sh
+	sh scripts/install.sh build/ClipboardManager.app
 
 uninstall:       ## アプリを終了して削除する (履歴は残す)
 	sh scripts/uninstall.sh
